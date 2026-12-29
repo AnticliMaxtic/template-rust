@@ -1,0 +1,12 @@
+# Release Please GitHub App configuration
+# https://github.com/apps/release-please
+#
+# Install the app on the account or organization and grant it this repository.
+# The app opens release pull requests and creates GitHub releases itself, so
+# CI runs on those pull requests and `release: published` workflows fire.
+
+primaryBranch: main
+handleGHRelease: true
+manifest: true
+manifestConfig: release-please-config.json
+manifestFile: .release-please-manifest.json
