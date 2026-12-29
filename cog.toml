@@ -1,0 +1,9 @@
+# Cocogitto configuration (commit and pull request title enforcement only)
+# https://docs.cocogitto.io/reference/config
+#
+# Releases and CHANGELOG.md are handled by Release Please, not Cocogitto.
+
+# Ignore merge commits when checking Conventional Commits compliance.
+# GitHub's merge commits use messages such as "Merge pull request #1 from ...",
+# which are not Conventional Commits.
+ignore_merge_commits = true
