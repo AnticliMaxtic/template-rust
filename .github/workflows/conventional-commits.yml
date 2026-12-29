@@ -44,8 +44,24 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - name: Check Conventional Commits
+      - name: Install Cocogitto
         uses: cocogitto/cocogitto-action@9a9fe03b31c47444290c0d7f9b1ee1b44ee13f20 # v4.1.0
         with:
-          command: check
-          args: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+          command: --version
+
+      - name: Verify pull request commits
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # git's BASE..HEAD excludes BASE. Cocogitto's `cog check BASE..HEAD`
+          # includes BASE, which would fail on a non-conventional root commit.
+          found=0
+          while IFS= read -r -d '' message; do
+            found=1
+            cog verify "$message"
+          done < <(git log -z --no-merges --format=%B "${BASE_SHA}..${HEAD_SHA}")
+          if [ "$found" -eq 0 ]; then
+            echo "No commits found in ${BASE_SHA}..${HEAD_SHA}"
+            exit 1
+          fi
