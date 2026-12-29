@@ -44,6 +44,7 @@ GitHub copies files from a template. It does **not** copy repository settings. A
   - `cargo-audit`, `cargo-deny`
 - **Code scanning**: leave CodeQL default setup **off** and keep the advanced workflow in `.github/workflows/codeql.yml`
 - **Private vulnerability reporting**
+- **Dependency graph** (required for Dependency Review; enable it under **Settings → Advanced Security**)
 - **Dependabot alerts** and **Dependabot security updates**
 - **Secret scanning** and **secret scanning push protection**
 - **Actions permissions**: prefer read-only `GITHUB_TOKEN` by default
