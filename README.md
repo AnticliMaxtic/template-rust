@@ -15,7 +15,7 @@ Use **Use this template** on GitHub to create a new repository from these files.
 - Dependency Review on pull requests (fails on high severity)
 - `cargo-audit` and `cargo-deny` on push, pull request, and a weekly schedule
 - Dependabot for Cargo and GitHub Actions
-- Release Please manifest config (`release-type: rust`, baseline `0.1.0`) for version bumps and `CHANGELOG.md`
+- Release Please (`googleapis/release-please-action`) with manifest config, `release-type: rust`, and baseline `0.1.0`
 - Least-privilege workflow permissions, `persist-credentials: false` on checkout, and third-party actions pinned to full commit SHAs
 
 ## After you create a repository
@@ -29,7 +29,7 @@ Rename the crate and replace the placeholder metadata:
 5. Keep `Cargo.lock` committed for binary crates.
 6. If you rename the crate, Release Please will pick up the new name from `Cargo.toml` on the next release pull request.
 
-If your default branch is not `main`, update `primaryBranch` in `.github/release-please.yml`.
+If your default branch is not `main`, update the `branches` filter in `.github/workflows/release-please.yml`.
 
 ## Settings templates do not copy
 
@@ -48,14 +48,13 @@ GitHub copies files from a template. It does **not** copy repository settings. A
 - **Dependabot alerts** and **Dependabot security updates**
 - **Secret scanning** and **secret scanning push protection**
 - **Actions permissions**: prefer read-only `GITHUB_TOKEN` by default
-- **Release Please GitHub App**: install the app on the account or organization and grant it this repository (see [Releases](#releases))
+- **Allow GitHub Actions to create and approve pull requests** if you use the default `GITHUB_TOKEN` fallback for Release Please (`Settings → Actions → General → Workflow permissions`)
+- Optional repository secrets **`RELEASE_APP_ID`** and **`RELEASE_APP_PRIVATE_KEY`** (see [Releases](#releases))
 - Repository **secrets**, **variables**, and **environments**
 - Merge settings you want (squash merge with the pull request title is a good match for Conventional Commits)
 - Automatically delete head branches after merge
 
 Organization-owned repositories also need GitHub Code Security (or equivalent) for CodeQL and Dependency Review.
-
-GitHub App installations are not copied by templates. Install Release Please on each account or organization that will own generated repositories.
 
 ## Conventional Commits
 
@@ -72,15 +71,20 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Cocogitto enforces this on pull request 
 
 ## Releases
 
-Release Please is configured for the Release Please GitHub App:
+Release Please runs from `.github/workflows/release-please.yml` on push to `main`:
 
-- `.github/release-please.yml` — manifest mode, `primaryBranch: main`, `handleGHRelease: true`
 - `release-please-config.json` — `release-type: rust`, changelog at `CHANGELOG.md`
 - `.release-please-manifest.json` — baseline version `0.1.0`
+- tags include a `v` prefix (`v0.1.0`)
 
-Install the [Release Please](https://github.com/apps/release-please) app on the account or organization and grant it this repository. The app opens release pull requests and creates GitHub releases itself. You do **not** need to enable "Allow GitHub Actions to create and approve pull requests", and you do **not** need a personal access token or GitHub App token secret for releases.
+On each push to `main`, the workflow opens or updates a release pull request. Merging that pull request tags the release and publishes a GitHub Release. When a release is created, the same workflow builds binaries for Ubuntu, macOS, and Windows and uploads them to that release. Those artifact jobs run on `release_created` because a release created with the default `GITHUB_TOKEN` does not trigger `release: published` workflows.
 
-Because the app opens the release pull request, CI runs on that pull request. Because the app publishes the GitHub release, workflows triggered by `release: published` will fire. If you add release artifact builds, trigger them on `release: published` and keep those jobs least-privilege.
+Token options:
+
+1. **Preferred:** create a GitHub App with permission to write contents, pull requests, and issues. Install it on the account or organization, grant it this repository, and store the app ID and private key as the repository secrets `RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY`. The workflow mints an installation token with `actions/create-github-app-token` and uses that token for Release Please, so release pull requests trigger CI.
+2. **Fallback:** if those secrets are absent, the workflow uses the default `GITHUB_TOKEN`. In that case you must enable **Allow GitHub Actions to create and approve pull requests**. Release pull requests opened with `GITHUB_TOKEN` do not trigger other workflows, including CI.
+
+The Release Please job is the only workflow job with `contents: write`, `pull-requests: write`, and `issues: write`. Artifact upload jobs use `contents: write` only.
 
 ## Security
 
