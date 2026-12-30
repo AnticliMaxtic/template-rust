@@ -51,7 +51,7 @@ GitHub copies files from a template. It does **not** copy repository settings. A
 - **Allow GitHub Actions to create and approve pull requests** if you use the default `GITHUB_TOKEN` fallback for Release Please (`Settings → Actions → General → Workflow permissions`)
 - Optional repository secrets **`RELEASE_APP_ID`** and **`RELEASE_APP_PRIVATE_KEY`** (see [Releases](#releases))
 - Repository **secrets**, **variables**, and **environments**
-- Merge settings you want (squash merge with the pull request title is a good match for Conventional Commits)
+- Allow squash merges only, and use the pull request title as the squash commit title
 - Automatically delete head branches after merge
 
 Organization-owned repositories also need GitHub Code Security (or equivalent) for CodeQL and Dependency Review.

@@ -5,11 +5,10 @@ updates:
     schedule:
       interval: weekly
     groups:
-      cargo-minor-patch:
+      cargo-all:
         applies-to: version-updates
-        update-types:
-          - minor
-          - patch
+        patterns:
+          - "*"
     commit-message:
       prefix: "chore(deps)"
 
@@ -18,10 +17,9 @@ updates:
     schedule:
       interval: weekly
     groups:
-      actions-minor-patch:
+      github-actions-all:
         applies-to: version-updates
-        update-types:
-          - minor
-          - patch
+        patterns:
+          - "*"
     commit-message:
       prefix: "ci(deps)"
